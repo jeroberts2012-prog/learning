@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clean Laundry — Order Detail</title>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+
+<nav class="topnav">
+  <a class="brand" href="/dashboard/orders.html"><span>clean</span> LAUNDRY</a>
+  <div class="nav-right">
+    <button class="logout-btn" id="logout-btn">Log Out</button>
+  </div>
+</nav>
+
+<div class="container">
+
+  <a class="back-link" href="/dashboard/orders.html">&#8592; Back to Orders</a>
+
+  <div id="loading" class="loading">Loading order…</div>
+  <div id="content" style="display:none">
+
+    <div class="order-header-row">
+      <h1 id="order-num-title"></h1>
+      <span id="status-badge" class="badge"></span>
+    </div>
+
+    <!-- Customer info (read-only) -->
+    <div class="detail-card">
+      <h2>Customer Information</h2>
+      <div class="detail-grid">
+        <div class="detail-item">
+          <label>Customer Name</label>
+          <div class="value" id="d-customer-name"></div>
+        </div>
+        <div class="detail-item">
+          <label>Phone</label>
+          <div class="value" id="d-phone"></div>
+        </div>
+        <div class="detail-item">
+          <label>Email</label>
+          <div class="value" id="d-email"></div>
+        </div>
+        <div class="detail-item">
+          <label>Address</label>
+          <div class="value" id="d-address"></div>
+        </div>
+        <div class="detail-item">
+          <label>Drop Off Date</label>
+          <div class="value" id="d-drop-off"></div>
+        </div>
+        <div class="detail-item">
+          <label>Pick Up Date</label>
+          <div class="value" id="d-pick-up"></div>
+        </div>
+        <div class="detail-item">
+          <label>Detergent</label>
+          <div class="value" id="d-detergent"></div>
+        </div>
+        <div class="detail-item">
+          <label>Fabric Softener</label>
+          <div class="value" id="d-softener"></div>
+        </div>
+        <div class="detail-item">
+          <label>Payment Type</label>
+          <div class="value" id="d-payment"></div>
+        </div>
+        <div class="detail-item">
+          <label>Authorized Pickup</label>
+          <div class="value" id="d-pickup"></div>
+        </div>
+        <div class="detail-item" style="grid-column: 1 / -1">
+          <label>Customer Notes</label>
+          <div class="value" id="d-customer-notes"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Attendant section (editable) -->
+    <div class="detail-card">
+      <h2>Attendant Section</h2>
+      <form class="attendant-form" id="attendant-form">
+        <div class="field-group" style="margin-bottom:20px">
+          <label>Order Status</label>
+          <select id="a-status" name="status">
+            <option value="Received">Received</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Ready for Pickup">Ready for Pickup</option>
+            <option value="Completed">Completed</option>
+          </select>
+        </div>
+
+        <div class="form-row" style="margin-bottom:16px">
+          <div class="field-group">
+            <label for="a-checkin">Check In Attendant</label>
+            <input type="text" id="a-checkin" name="checkin_attendant" placeholder="Name">
+          </div>
+          <div class="field-group">
+            <label for="a-washfold">Wash/Fold Attendant</label>
+            <input type="text" id="a-washfold" name="washfold_attendant" placeholder="Name">
+          </div>
+        </div>
+
+        <div class="field-group" style="margin-bottom:20px">
+          <label for="a-notes">Attendant Notes</label>
+          <textarea id="a-notes" name="attendant_notes" placeholder="Internal notes about this order…"></textarea>
+        </div>
+
+        <div>
+          <button type="submit" class="save-btn" id="save-btn">Save Changes</button>
+          <span class="save-success" id="save-success">&#10003; Saved!</span>
+        </div>
+      </form>
+    </div>
+
+  </div><!-- /content -->
+</div>
+
+<script>
+const STATUS_CLASSES = {
+  'Received':         'badge-received',
+  'In Progress':      'badge-inprogress',
+  'Ready for Pickup': 'badge-ready',
+  'Completed':        'badge-completed',
+};
+
+// Auth check
+fetch('/api/auth/me').then(r => {
+  if (!r.ok) window.location.replace('/dashboard/');
+});
+
+// Logout
+document.getElementById('logout-btn').addEventListener('click', async () => {
+  await fetch('/api/auth/logout', { method: 'POST' });
+  window.location.replace('/dashboard/');
+});
+
+const params = new URLSearchParams(window.location.search);
+const orderId = params.get('id');
+if (!orderId) window.location.replace('/dashboard/orders.html');
+
+function val(str) {
+  return str || '<span class="empty">—</span>';
+}
+
+function formatDate(str) {
+  if (!str) return '—';
+  const parts = str.split('-');
+  if (parts.length === 3) return `${parts[1]}/${parts[2]}/${parts[0]}`;
+  return str;
+}
+
+function escHtml(str) {
+  if (!str) return '';
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function renderOrder(o) {
+  document.getElementById('order-num-title').textContent = '#' + o.order_number;
+
+  const badge = document.getElementById('status-badge');
+  badge.textContent = o.status;
+  badge.className = 'badge ' + (STATUS_CLASSES[o.status] || '');
+
+  const set = (id, v) => {
+    const el = document.getElementById(id);
+    if (!v) { el.innerHTML = '<span class="empty">—</span>'; }
+    else { el.textContent = v; }
+  };
+
+  set('d-customer-name', o.customer_name);
+  set('d-phone', o.phone);
+  set('d-email', o.email);
+  set('d-address', o.address);
+  document.getElementById('d-drop-off').textContent = formatDate(o.drop_off_date);
+  document.getElementById('d-pick-up').textContent = formatDate(o.pick_up_date);
+  set('d-detergent', o.detergent);
+  set('d-softener', o.fabric_softener);
+  set('d-payment', o.payment_type);
+  const pickupText = o.pickup_person === 'Other'
+    ? `Other — ${o.pickup_person_name || '?'} (ID Required)`
+    : 'Self';
+  document.getElementById('d-pickup').textContent = pickupText;
+  set('d-customer-notes', o.customer_notes);
+
+  // Attendant form
+  document.getElementById('a-status').value = o.status;
+  document.getElementById('a-checkin').value = o.checkin_attendant || '';
+  document.getElementById('a-washfold').value = o.washfold_attendant || '';
+  document.getElementById('a-notes').value = o.attendant_notes || '';
+}
+
+async function loadOrder() {
+  const res = await fetch(`/api/dashboard/orders/${orderId}`);
+  if (!res.ok) {
+    document.getElementById('loading').textContent = 'Order not found.';
+    return;
+  }
+  const order = await res.json();
+  document.getElementById('loading').style.display = 'none';
+  document.getElementById('content').style.display = 'block';
+  renderOrder(order);
+}
+
+loadOrder();
+
+// Save
+document.getElementById('attendant-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('save-btn');
+  const successMsg = document.getElementById('save-success');
+
+  btn.disabled = true;
+  btn.textContent = 'Saving…';
+  successMsg.classList.remove('visible');
+
+  const body = {
+    status: document.getElementById('a-status').value,
+    checkin_attendant: document.getElementById('a-checkin').value.trim() || null,
+    washfold_attendant: document.getElementById('a-washfold').value.trim() || null,
+    attendant_notes: document.getElementById('a-notes').value.trim() || null,
+  };
+
+  try {
+    const res = await fetch(`/api/dashboard/orders/${orderId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+
+    const updated = await res.json();
+    if (!res.ok) { alert(updated.error || 'Save failed.'); return; }
+
+    renderOrder(updated);
+    successMsg.classList.add('visible');
+    setTimeout(() => successMsg.classList.remove('visible'), 2500);
+  } catch {
+    alert('Network error. Please try again.');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Save Changes';
+  }
+});
+</script>
+</body>
+</html>

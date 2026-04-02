@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clean Laundry — Wash &amp; Fold Take-In Form</title>
+  <link rel="stylesheet" href="form.css">
+</head>
+<body>
+
+<div class="form-card">
+
+  <!-- Header -->
+  <div class="form-header">
+    <div class="logo-text"><span>clean</span> LAUNDRY</div>
+    <h1>Wash &amp; Fold Take-In Form</h1>
+    <p>It's About Time!</p>
+  </div>
+
+  <!-- Success Screen (hidden until submission) -->
+  <div id="success-screen">
+    <div class="checkmark">&#10003;</div>
+    <h2>Order Received!</h2>
+    <div class="order-number-display" id="order-number-display"></div>
+    <p>Your order has been submitted. We'll have your laundry ready for pickup soon.</p>
+    <button class="new-order-btn" id="new-order-btn">Submit Another Order</button>
+  </div>
+
+  <!-- The Form -->
+  <form id="laundry-form" novalidate>
+
+    <div id="global-error" class="global-error"></div>
+
+    <!-- Dates -->
+    <div class="date-row">
+      <div class="field-group" data-field="drop_off_date">
+        <label for="drop_off_date">Drop Off Date</label>
+        <input type="date" id="drop_off_date" name="drop_off_date">
+      </div>
+      <div class="field-group" data-field="pick_up_date">
+        <label for="pick_up_date">Pick Up Date</label>
+        <input type="date" id="pick_up_date" name="pick_up_date">
+      </div>
+    </div>
+
+    <!-- Customer Info -->
+    <div class="section-label">Customer Information</div>
+
+    <div class="field-group" data-field="customer_name">
+      <label for="customer_name">Customer Name <span style="color:#d0302f">*</span></label>
+      <input type="text" id="customer_name" name="customer_name" placeholder="Full name" autocomplete="name">
+      <div class="field-error"></div>
+    </div>
+
+    <div class="field-group" data-field="address">
+      <label for="address">Address</label>
+      <input type="text" id="address" name="address" placeholder="Street address" autocomplete="street-address">
+    </div>
+
+    <div class="field-group" data-field="email">
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email">
+    </div>
+
+    <div class="field-group" data-field="phone">
+      <label for="phone">Phone Number</label>
+      <input type="tel" id="phone" name="phone" placeholder="(555) 555-5555" autocomplete="tel">
+    </div>
+
+    <!-- Detergent -->
+    <div class="section-label">Detergent</div>
+    <div class="field-group" data-field="detergent">
+      <div class="radio-group">
+        <label>
+          <input type="radio" name="detergent" value="All Free N Clear">
+          <span class="radio-btn">All Free N Clear</span>
+        </label>
+        <label>
+          <input type="radio" name="detergent" value="Tide">
+          <span class="radio-btn">Tide</span>
+        </label>
+      </div>
+      <div class="field-error"></div>
+    </div>
+
+    <!-- Fabric Softener -->
+    <div class="section-label">Fabric Softener</div>
+    <div class="field-group" data-field="fabric_softener">
+      <div class="radio-group">
+        <label>
+          <input type="radio" name="fabric_softener" value="Downy">
+          <span class="radio-btn">Downy</span>
+        </label>
+        <label>
+          <input type="radio" name="fabric_softener" value="Bounce">
+          <span class="radio-btn">Bounce</span>
+        </label>
+        <label>
+          <input type="radio" name="fabric_softener" value="No Softener">
+          <span class="radio-btn">No Softener</span>
+        </label>
+      </div>
+      <div class="field-error"></div>
+    </div>
+
+    <!-- Payment Type -->
+    <div class="section-label">Payment Type</div>
+    <div class="field-group" data-field="payment_type">
+      <div class="radio-group">
+        <label>
+          <input type="radio" name="payment_type" value="Cash">
+          <span class="radio-btn">Cash</span>
+        </label>
+        <label>
+          <input type="radio" name="payment_type" value="Credit/Debit Card">
+          <span class="radio-btn">Credit / Debit Card</span>
+        </label>
+      </div>
+      <div class="field-error"></div>
+    </div>
+
+    <!-- Authorized Pickup Person -->
+    <div class="section-label">Authorized Pick Up Person</div>
+    <div class="field-group" data-field="pickup_person">
+      <div class="radio-group">
+        <label>
+          <input type="radio" name="pickup_person" value="Self">
+          <span class="radio-btn">Self</span>
+        </label>
+        <label>
+          <input type="radio" name="pickup_person" value="Other">
+          <span class="radio-btn">Other</span>
+        </label>
+      </div>
+      <div class="field-error"></div>
+    </div>
+
+    <div id="pickup-other-name" class="field-group" data-field="pickup_person_name">
+      <label for="pickup_person_name">Other Person's Name</label>
+      <input type="text" id="pickup_person_name" name="pickup_person_name" placeholder="Full name">
+      <p class="id-required-note">ID Required at pickup</p>
+      <div class="field-error"></div>
+    </div>
+
+    <!-- Customer Notes -->
+    <div class="section-label">Customer Notes</div>
+    <div class="field-group" data-field="customer_notes">
+      <textarea id="customer_notes" name="customer_notes" placeholder="Any special instructions for your laundry…"></textarea>
+    </div>
+
+    <button type="submit" class="submit-btn" id="submit-btn">Submit Order</button>
+
+  </form>
+</div>
+
+<script src="form.js"></script>
+</body>
+</html>

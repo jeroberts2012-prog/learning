@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clean Laundry — Orders</title>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+
+<nav class="topnav">
+  <a class="brand" href="/dashboard/orders.html"><span>clean</span> LAUNDRY</a>
+  <div class="nav-right">
+    <span id="username-display"></span>
+    <button class="logout-btn" id="logout-btn">Log Out</button>
+  </div>
+</nav>
+
+<div class="container">
+  <h1 class="page-title">Orders</h1>
+
+  <div class="filter-tabs">
+    <button class="filter-tab active" data-status="">All</button>
+    <button class="filter-tab" data-status="Received">Received</button>
+    <button class="filter-tab" data-status="In Progress">In Progress</button>
+    <button class="filter-tab" data-status="Ready for Pickup">Ready for Pickup</button>
+    <button class="filter-tab" data-status="Completed">Completed</button>
+  </div>
+
+  <div class="orders-table-wrap">
+    <div id="loading" class="loading">Loading orders…</div>
+    <table id="orders-table" style="display:none">
+      <thead>
+        <tr>
+          <th>Order #</th>
+          <th>Customer</th>
+          <th>Drop Off</th>
+          <th>Pick Up</th>
+          <th>Status</th>
+          <th>Submitted</th>
+        </tr>
+      </thead>
+      <tbody id="orders-body"></tbody>
+    </table>
+    <div id="empty-state" class="empty-state" style="display:none">No orders found.</div>
+  </div>
+</div>
+
+<script>
+const STATUS_CLASSES = {
+  'Received':         'badge-received',
+  'In Progress':      'badge-inprogress',
+  'Ready for Pickup': 'badge-ready',
+  'Completed':        'badge-completed',
+};
+
+// Auth check
+fetch('/api/auth/me')
+  .then(r => {
+    if (!r.ok) { window.location.replace('/dashboard/'); return null; }
+    return r.json();
+  })
+  .then(data => {
+    if (data) document.getElementById('username-display').textContent = data.username;
+  });
+
+// Logout
+document.getElementById('logout-btn').addEventListener('click', async () => {
+  await fetch('/api/auth/logout', { method: 'POST' });
+  window.location.replace('/dashboard/');
+});
+
+// Filter tabs
+let activeStatus = '';
+document.querySelectorAll('.filter-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeStatus = btn.dataset.status;
+    loadOrders();
+  });
+});
+
+function formatDate(str) {
+  if (!str) return '—';
+  // str may be YYYY-MM-DD
+  const parts = str.split('-');
+  if (parts.length === 3) return `${parts[1]}/${parts[2]}/${parts[0]}`;
+  return str;
+}
+
+function formatDateTime(str) {
+  if (!str) return '—';
+  const d = new Date(str.replace(' ', 'T') + 'Z');
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+}
+
+async function loadOrders() {
+  const loading = document.getElementById('loading');
+  const table = document.getElementById('orders-table');
+  const empty = document.getElementById('empty-state');
+  const tbody = document.getElementById('orders-body');
+
+  loading.style.display = 'block';
+  table.style.display = 'none';
+  empty.style.display = 'none';
+
+  const url = '/api/dashboard/orders' + (activeStatus ? `?status=${encodeURIComponent(activeStatus)}` : '');
+  const res = await fetch(url);
+  if (!res.ok) { loading.textContent = 'Error loading orders.'; return; }
+
+  const orders = await res.json();
+  loading.style.display = 'none';
+
+  if (orders.length === 0) {
+    empty.style.display = 'block';
+    return;
+  }
+
+  tbody.innerHTML = orders.map(o => `
+    <tr onclick="window.location='/dashboard/order-detail.html?id=${o.id}'">
+      <td><span class="order-num">#${o.order_number}</span></td>
+      <td>${escHtml(o.customer_name)}</td>
+      <td>${formatDate(o.drop_off_date)}</td>
+      <td>${formatDate(o.pick_up_date)}</td>
+      <td><span class="badge ${STATUS_CLASSES[o.status] || ''}">${escHtml(o.status)}</span></td>
+      <td>${formatDateTime(o.created_at)}</td>
+    </tr>
+  `).join('');
+
+  table.style.display = 'table';
+}
+
+function escHtml(str) {
+  if (!str) return '';
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+loadOrders();
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "clean-laundry-form",
+  "version": "1.0.0",
+  "description": "Clean Laundry wash-and-fold take-in form with employee dashboard",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "better-sqlite3": "^9.4.3",
+    "better-sqlite3-session-store": "^0.1.0",
+    "dotenv": "^16.4.1",
+    "express": "^4.18.2",
+    "express-session": "^1.17.3",
+    "helmet": "^7.1.0"
+  }
+}

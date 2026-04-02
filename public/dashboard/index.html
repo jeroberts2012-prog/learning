@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clean Laundry — Employee Login</title>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+
+<div class="login-wrap">
+  <div class="login-card">
+    <div class="login-header">
+      <div class="logo-text"><span>clean</span> LAUNDRY</div>
+      <h2>Employee Dashboard</h2>
+    </div>
+
+    <div id="login-error" class="login-error"></div>
+
+    <form id="login-form">
+      <div class="field-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" autocomplete="username" required>
+      </div>
+      <div class="field-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="login-btn" id="login-btn">Log In</button>
+    </form>
+  </div>
+</div>
+
+<script>
+const form = document.getElementById('login-form');
+const errorEl = document.getElementById('login-error');
+const btn = document.getElementById('login-btn');
+
+// If already authenticated, go straight to orders
+fetch('/api/auth/me').then(r => {
+  if (r.ok) window.location.replace('/dashboard/orders.html');
+});
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  errorEl.classList.remove('visible');
+  btn.disabled = true;
+  btn.textContent = 'Logging in…';
+
+  const username = document.getElementById('username').value;
+  const password = document.getElementById('password').value;
+
+  try {
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password }),
+    });
+    const json = await res.json();
+
+    if (!res.ok) {
+      errorEl.textContent = json.error || 'Login failed.';
+      errorEl.classList.add('visible');
+      btn.disabled = false;
+      btn.textContent = 'Log In';
+      return;
+    }
+
+    window.location.replace('/dashboard/orders.html');
+  } catch {
+    errorEl.textContent = 'Network error. Please try again.';
+    errorEl.classList.add('visible');
+    btn.disabled = false;
+    btn.textContent = 'Log In';
+  }
+});
+</script>
+</body>
+</html>
